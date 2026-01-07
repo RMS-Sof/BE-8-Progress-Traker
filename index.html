@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Progress Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .login-form, .student-view, .faculty-view {
+            display: none;
+        }
+
+        .login-form.active, .student-view.active, .faculty-view.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            margin-top: 10px;
+        }
+
+        .user-type-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .user-type-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .user-type-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .subject-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .subject-card {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .subject-card.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .milestone-section {
+            margin-top: 25px;
+        }
+
+        .milestone-group {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .milestone-group h4 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .milestone-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .milestone-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+
+        .milestone-item label {
+            margin: 0;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .progress-bar-container {
+            margin: 25px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .progress-bar {
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .faculty-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .faculty-table th, .faculty-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .faculty-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .faculty-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .timestamp {
+            font-size: 12px;
+            color: #6c757d;
+            margin-left: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Student Progress Tracker</h1>
+            <p>Track Your Academic Milestones</p>
+        </div>
+
+        <div class="content">
+            <div class="error-message" id="errorMessage"></div>
+            <div class="success-message" id="successMessage"></div>
+
+            <!-- Login Form -->
+            <div class="login-form active" id="loginForm">
+                <div class="user-type-selector">
+                    <div class="user-type-btn active" onclick="selectUserType('student')">Student</div>
+                    <div class="user-type-btn" onclick="selectUserType('faculty')">Faculty</div>
+                </div>
+
+                <div id="studentLoginFields">
+                    <div class="form-group">
+                        <label for="prn">PRN (Permanent Registration Number)</label>
+                        <input type="text" id="prn" placeholder="Enter your PRN">
+                    </div>
+                    <div class="form-group">
+                        <label for="studentName">Student Name</label>
+                        <input type="text" id="studentName" placeholder="Enter your name">
+                    </div>
+                </div>
+
+                <div id="facultyLoginFields" style="display:none;">
+                    <div class="form-group">
+                        <label for="facultyPassword">Faculty Password</label>
+                        <input type="password" id="facultyPassword" placeholder="Enter faculty password">
+                    </div>
+                </div>
+
+                <button class="btn" onclick="login()">Login</button>
+            </div>
+
+            <!-- Student View -->
+            <div class="student-view" id="studentView">
+                <h2>Welcome, <span id="studentNameDisplay"></span></h2>
+                <p>PRN: <span id="studentPRNDisplay"></span></p>
+
+                <div class="progress-bar-container">
+                    <h3>Overall Progress</h3>
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill" id="overallProgress">0%</div>
+                    </div>
+                </div>
+
+                <h3>Select Subject</h3>
+                <div class="subject-selector">
+                    <div class="subject-card" onclick="selectSubject('DS')">DS</div>
+                    <div class="subject-card" onclick="selectSubject('SNE')">SNE</div>
+                    <div class="subject-card" onclick="selectSubject('SOC')">SOC</div>
+                    <div class="subject-card" onclick="selectSubject('BAI')">BAI</div>
+                    <div class="subject-card" onclick="selectSubject('ProjectII')">Project II</div>
+                </div>
+
+                <div id="milestoneContainer"></div>
+
+                <button class="btn btn-secondary" onclick="logout()">Logout</button>
+            </div>
+
+            <!-- Faculty View -->
+            <div class="faculty-view" id="facultyView">
+                <h2>Faculty Dashboard</h2>
+                <p>Student Progress Overview</p>
+
+                <table class="faculty-table">
+                    <thead>
+                        <tr>
+                            <th>PRN</th>
+                            <th>Student Name</th>
+                            <th>Overall Progress</th>
+                            <th>Last Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody id="facultyTableBody"></tbody>
+                </table>
+
+                <button class="btn btn-secondary" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let currentSubject = null;
+        let userType = 'student';
+        let studentData = {};
+
+        const subjectMilestones = {
+            DS: {
+                'Theory Assignments': Array.from({length: 6}, (_, i) => `Theory Assignment ${i + 1}`),
+                'Lab Assignments': Array.from({length: 8}, (_, i) => `Lab Assignment ${i + 1}`),
+                'Exams': ['Unit Test', 'Insem', 'Prelim']
+            },
+            SNE: {
+                'Theory Assignments': Array.from({length: 6}, (_, i) => `Theory Assignment ${i + 1}`),
+                'Lab Assignments': Array.from({length: 8}, (_, i) => `Lab Assignment ${i + 1}`)
+            },
+            SOC: {
+                'Exams': ['Unit Test', 'Insem', 'Prelim']
+            },
+            BAI: {
+                'Theory Assignments': Array.from({length: 6}, (_, i) => `Theory Assignment ${i + 1}`),
+                'Lab Assignments': Array.from({length: 8}, (_, i) => `Lab Assignment ${i + 1}`),
+                'Exams': ['Unit Test', 'Insem', 'Prelim']
+            },
+            ProjectII: {
+                'Project Milestones': ['Review-3', 'Review-4', 'Research Paper', 'Report']
+            }
+        };
+
+        function selectUserType(type) {
+            userType = type;
+            document.querySelectorAll('.user-type-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (type === 'student') {
+                document.getElementById('studentLoginFields').style.display = 'block';
+                document.getElementById('facultyLoginFields').style.display = 'none';
+            } else {
+                document.getElementById('studentLoginFields').style.display = 'none';
+                document.getElementById('facultyLoginFields').style.display = 'block';
+            }
+        }
+
+        function showError(message) {
+            const errorEl = document.getElementById('errorMessage');
+            errorEl.textContent = message;
+            errorEl.style.display = 'block';
+            setTimeout(() => errorEl.style.display = 'none', 5000);
+        }
+
+        function showSuccess(message) {
+            const successEl = document.getElementById('successMessage');
+            successEl.textContent = message;
+            successEl.style.display = 'block';
+            setTimeout(() => successEl.style.display = 'none', 3000);
+        }
+
+        function login() {
+            try {
+                if (userType === 'student') {
+                    const prn = document.getElementById('prn').value.trim();
+                    const name = document.getElementById('studentName').value.trim();
+
+                    if (!prn || !name) {
+                        showError('Please enter both PRN and Name');
+                        return;
+                    }
+
+                    currentUser = { prn, name };
+                    loadStudentData();
+                    document.getElementById('studentNameDisplay').textContent = name;
+                    document.getElementById('studentPRNDisplay').textContent = prn;
+                    document.getElementById('loginForm').classList.remove('active');
+                    document.getElementById('studentView').classList.add('active');
+                    updateOverallProgress();
+                } else {
+                    const password = document.getElementById('facultyPassword').value;
+
+                    if (password !== 'ITFaculty2026') {
+                        showError('Invalid faculty password');
+                        return;
+                    }
+
+                    document.getElementById('loginForm').classList.remove('active');
+                    document.getElementById('facultyView').classList.add('active');
+                    loadFacultyView();
+                }
+            } catch (error) {
+                showError('Login error: ' + error.message);
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            currentSubject = null;
+            document.getElementById('studentView').classList.remove('active');
+            document.getElementById('facultyView').classList.remove('active');
+            document.getElementById('loginForm').classList.add('active');
+            document.getElementById('prn').value = '';
+            document.getElementById('studentName').value = '';
+            document.getElementById('facultyPassword').value = '';
+            document.getElementById('milestoneContainer').innerHTML = '';
+        }
+
+        function loadStudentData() {
+            try {
+                const stored = localStorage.getItem('studentProgress');
+                if (stored) {
+                    const allData = JSON.parse(stored);
+                    studentData = allData[currentUser.prn] || initializeStudentData();
+                } else {
+                    studentData = initializeStudentData();
+                }
+            } catch (error) {
+                showError('Error loading data: ' + error.message);
+                studentData = initializeStudentData();
+            }
+        }
+
+        function initializeStudentData() {
+            const data = { name: currentUser.name, subjects: {} };
+            Object.keys(subjectMilestones).forEach(subject => {
+                data.subjects[subject] = {};
+                Object.values(subjectMilestones[subject]).forEach(milestones => {
+                    milestones.forEach(milestone => {
+                        data.subjects[subject][milestone] = { completed: false, timestamp: null };
+                    });
+                });
+            });
+            return data;
+        }
+
+        function saveStudentData() {
+            try {
+                const stored = localStorage.getItem('studentProgress');
+                const allData = stored ? JSON.parse(stored) : {};
+                allData[currentUser.prn] = studentData;
+                localStorage.setItem('studentProgress', JSON.stringify(allData));
+                showSuccess('Progress saved successfully!');
+            } catch (error) {
+                showError('Error saving data: ' + error.message);
+            }
+        }
+
+        function selectSubject(subject) {
+            try {
+                currentSubject = subject;
+                document.querySelectorAll('.subject-card').forEach(card => card.classList.remove('active'));
+                event.target.classList.add('active');
+                renderMilestones();
+            } catch (error) {
+                showError('Error selecting subject: ' + error.message);
+            }
+        }
+
+        function renderMilestones() {
+            if (!currentSubject) return;
+
+            const container = document.getElementById('milestoneContainer');
+            container.innerHTML = `
+                <div class="milestone-section">
+                    <h3>${currentSubject} Milestones</h3>
+                    <div class="progress-bar-container">
+                        <h4>Subject Progress</h4>
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" id="subjectProgress">0%</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const milestones = subjectMilestones[currentSubject];
+            Object.entries(milestones).forEach(([category, items]) => {
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'milestone-group';
+                groupDiv.innerHTML = `<h4>${category}</h4>`;
+
+                items.forEach(milestone => {
+                    const isCompleted = studentData.subjects[currentSubject][milestone].completed;
+                    const timestamp = studentData.subjects[currentSubject][milestone].timestamp;
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'milestone-item';
+                    itemDiv.innerHTML = `
+                        <input type="checkbox" id="${milestone}" ${isCompleted ? 'checked' : ''} 
+                               onchange="toggleMilestone('${milestone}')">
+                        <label for="${milestone}">${milestone}</label>
+                        ${timestamp ? `<span class="timestamp">${new Date(timestamp).toLocaleString()}</span>` : ''}
+                    `;
+                    groupDiv.appendChild(itemDiv);
+                });
+
+                container.appendChild(groupDiv);
+            });
+
+            updateSubjectProgress();
+        }
+
+        function toggleMilestone(milestone) {
+            try {
+                const isChecked = document.getElementById(milestone).checked;
+                studentData.subjects[currentSubject][milestone] = {
+                    completed: isChecked,
+                    timestamp: isChecked ? new Date().toISOString() : null
+                };
+                saveStudentData();
+                updateSubjectProgress();
+                updateOverallProgress();
+                renderMilestones();
+            } catch (error) {
+                showError('Error updating milestone: ' + error.message);
+            }
+        }
+
+        function updateSubjectProgress() {
+            if (!currentSubject) return;
+
+            const milestones = Object.values(subjectMilestones[currentSubject]).flat();
+            const completed = milestones.filter(m => studentData.subjects[currentSubject][m].completed).length;
+            const percentage = Math.round((completed / milestones.length) * 100);
+
+            const progressEl = document.getElementById('subjectProgress');
+            if (progressEl) {
+                progressEl.style.width = percentage + '%';
+                progressEl.textContent = percentage + '%';
+            }
+        }
+
+        function updateOverallProgress() {
+            let totalMilestones = 0;
+            let completedMilestones = 0;
+
+            Object.keys(subjectMilestones).forEach(subject => {
+                const milestones = Object.values(subjectMilestones[subject]).flat();
+                totalMilestones += milestones.length;
+                completedMilestones += milestones.filter(m => 
+                    studentData.subjects[subject][m].completed
+                ).length;
+            });
+
+            const percentage = Math.round((completedMilestones / totalMilestones) * 100);
+            const progressEl = document.getElementById('overallProgress');
+            progressEl.style.width = percentage + '%';
+            progressEl.textContent = percentage + '%';
+        }
+
+        function loadFacultyView() {
+            try {
+                const stored = localStorage.getItem('studentProgress');
+                if (!stored) {
+                    document.getElementById('facultyTableBody').innerHTML = 
+                        '<tr><td colspan="4" style="text-align:center;">No student data available</td></tr>';
+                    return;
+                }
+
+                const allData = JSON.parse(stored);
+                const tbody = document.getElementById('facultyTableBody');
+                tbody.innerHTML = '';
+
+                Object.entries(allData).forEach(([prn, data]) => {
+                    let totalMilestones = 0;
+                    let completedMilestones = 0;
+                    let lastUpdated = null;
+
+                    Object.keys(subjectMilestones).forEach(subject => {
+                        const milestones = Object.values(subjectMilestones[subject]).flat();
+                        totalMilestones += milestones.length;
+                        milestones.forEach(m => {
+                            if (data.subjects[subject][m].completed) {
+                                completedMilestones++;
+                                const ts = new Date(data.subjects[subject][m].timestamp);
+                                if (!lastUpdated || ts > lastUpdated) {
+                                    lastUpdated = ts;
+                                }
+                            }
+                        });
+                    });
+
+                    const percentage = Math.round((completedMilestones / totalMilestones) * 100);
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${prn}</td>
+                        <td>${data.name}</td>
+                        <td>${percentage}%</td>
+                        <td>${lastUpdated ? lastUpdated.toLocaleString() : 'No updates yet'}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (error) {
+                showError('Error loading faculty view: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
